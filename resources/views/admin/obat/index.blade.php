@@ -2,11 +2,11 @@
 <x-layouts.app title="Manajemen Obat">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h3 class="mb-0">Manajemen Obat</h3>
-
-        <a href="{{ route('admin.obat.create') }}"
-           class="btn btn-primary">
-            + Tambah Obat
-        </a>
+        <div>
+            <a href="{{ route('admin.export.excel', 'obat') }}" class="btn btn-success">Export Excel</a>
+            <a href="{{ route('admin.export.pdf', 'obat') }}" target="_blank" class="btn btn-danger">Export PDF</a>
+            <a href="{{ route('admin.obat.create') }}" class="btn btn-primary">+ Tambah Obat</a>
+        </div>
     </div>
 
     @if (session('success'))
@@ -38,6 +38,16 @@
                            class="btn btn-warning btn-sm">
                             Edit
                         </a>
+                        <form action="{{ route('admin.obat.destroy', $obat->id) }}"
+                              method="POST"
+                              class="d-inline"
+                              onsubmit="return confirm('Hapus obat ini?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-danger btn-sm">
+                                Hapus
+                            </button>
+                        </form>
                     </td>
                 </tr>
             @empty

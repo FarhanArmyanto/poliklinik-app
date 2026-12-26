@@ -1,5 +1,11 @@
 <x-layouts.app title="Manajemen Pasien">
-    <h3>Manajemen Pasien</h3>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>Manajemen Pasien</h3>
+        <div>
+            <a href="{{ route('admin.export.excel', 'pasien') }}" class="btn btn-success">Export Excel</a>
+            <a href="{{ route('admin.export.pdf', 'pasien') }}" target="_blank" class="btn btn-danger">Export PDF</a>
+        </div>
+    </div>
 
     <table class="table table-bordered">
         <thead>

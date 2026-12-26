@@ -48,7 +48,13 @@ class DokterController extends Controller
 
     public function update(Request $request, Dokter $dokter)
     {
-        $dokter->update($request->all());
+        $validated = $request->validate([
+            'nama_dokter' => 'required|string|max:255',
+            'spesialis' => 'required|string|max:255',
+            'no_hp' => 'nullable|string|max:20',
+            'poli_id' => 'required|exists:poli,id',
+        ]);
+        $dokter->update($validated);
         return redirect()->route('admin.dokter.index');
     }
 

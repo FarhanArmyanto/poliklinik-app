@@ -1,9 +1,11 @@
 <x-layouts.app title="Manajemen Dokter">
     <h3>Manajemen Dokter</h3>
 
-    <a href="{{ route('admin.dokter.create') }}" class="btn btn-primary mb-3">
-        + Tambah Dokter
-    </a>
+    <div class="mb-3">
+        <a href="{{ route('admin.export.excel', 'dokter') }}" class="btn btn-success">Export Excel</a>
+        <a href="{{ route('admin.export.pdf', 'dokter') }}" target="_blank" class="btn btn-danger">Export PDF</a>
+        <a href="{{ route('admin.dokter.create') }}" class="btn btn-primary">+ Tambah Dokter</a>
+    </div>
 
     <table class="table table-bordered">
         <thead>

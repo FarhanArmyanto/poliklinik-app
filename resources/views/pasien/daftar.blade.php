@@ -49,7 +49,7 @@
                                                     {{ $jadwal->dokter->poli->nama_poli ?? '-' }} |
                                                     {{ ucfirst($jadwal->hari) }},
                                                     {{ $jadwal->jam_mulai }} - {{ $jadwal->jam_selesai }} |
-                                                    {{ $jadwal->dokter->nama ?? '--' }}
+                                                    {{ $jadwal->dokter->nama_dokter ?? '--' }}
                                                 </option>
                                             @endforeach
                                         </select>

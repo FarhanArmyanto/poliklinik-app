@@ -3,43 +3,87 @@
 namespace App\Http\Controllers\Pasien;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use App\Models\DaftarPoli;
 use App\Models\Poli;
 use App\Models\JadwalPeriksa;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class PasienPoliController extends Controller
 {
     public function index()
     {
-        // Ambil user yang sedang login
-        $user = Auth::user();
-
-        // Ambil semua data poli dan jadwal periksa
         $polis = Poli::all();
-        $jadwals = JadwalPeriksa::with('dokter.poli')->get();
+        $jadwals = JadwalPeriksa::with('dokter.poli')
+            ->where('aktif', true)
+            ->get();
 
-        // Kirim ke view
-        return view('pasien.daftar', compact('user', 'polis', 'jadwals'));
+        return view('pasien.daftar', [
+            'user' => request()->user(),
+            'polis' => $polis,
+            'jadwals' => $jadwals,
+        ]);
     }
 
     public function submit(Request $request)
     {
-        // Validasi form
         $validated = $request->validate([
-            'id_poli' => 'required|integer',
-            'id_jadwal' => 'required|integer',
-            'keluhan' => 'required|string|max:255',
+            'id_poli' => ['required', 'exists:poli,id'],
+            'id_jadwal' => [
+                'required',
+                Rule::exists('jadwal_periksa', 'id')->where('aktif', true),
+            ],
+            'keluhan' => ['required', 'string', 'max:1000'],
         ]);
 
-        // Simpan data (contoh, sesuaikan dengan model kamu)
-        // PendaftaranPoli::create([
-        //     'pasien_id' => Auth::id(),
-        //     'poli_id' => $validated['id_poli'],
-        //     'jadwal_id' => $validated['id_jadwal'],
-        //     'keluhan' => $validated['keluhan'],
-        // ]);
+        $jadwal = JadwalPeriksa::with('dokter')->findOrFail($validated['id_jadwal']);
+        if ((string) $jadwal->dokter->poli_id !== (string) $validated['id_poli']) {
+            return back()
+                ->withErrors(['id_jadwal' => 'Jadwal tidak sesuai dengan poli yang dipilih.'])
+                ->withInput();
+        }
 
-        return redirect()->route('pasien.dashboard')->with('success', 'Pendaftaran berhasil!');
+        DB::transaction(function () use ($request, $validated) {
+            $nomorAntrian = (int) DaftarPoli::where('id_jadwal', $validated['id_jadwal'])
+                ->whereDate('created_at', today())
+                ->max('no_antrian') + 1;
+
+            DaftarPoli::create([
+                'id_pasien' => $request->user()->id,
+                'id_jadwal' => $validated['id_jadwal'],
+                'keluhan' => $validated['keluhan'],
+                'no_antrian' => $nomorAntrian,
+            ]);
+        });
+
+        return redirect()
+            ->route('pasien.riwayat')
+            ->with('success', 'Pendaftaran berhasil.');
+    }
+
+    public function history(Request $request)
+    {
+        $pendaftarans = DaftarPoli::with(['jadwalPeriksa.dokter.poli', 'periksas'])
+            ->where('id_pasien', $request->user()->id)
+            ->latest()
+            ->paginate(10);
+
+        return view('pasien.riwayat', compact('pendaftarans'));
+    }
+
+    public function show(Request $request, DaftarPoli $daftarPoli)
+    {
+        $pendaftaran = DaftarPoli::with([
+            'jadwalPeriksa.dokter.poli',
+            'periksas.detailPeriksas.obat',
+        ])
+            ->where('id_pasien', $request->user()->id)
+            ->whereHas('periksas')
+            ->findOrFail($daftarPoli->id);
+
+        $periksa = $pendaftaran->periksas->sortByDesc('tgl_periksa')->first();
+
+        return view('pasien.riwayat-detail', compact('pendaftaran', 'periksa'));
     }
 }

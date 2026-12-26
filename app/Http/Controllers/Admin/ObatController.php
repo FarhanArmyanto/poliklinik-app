@@ -74,4 +74,16 @@ class ObatController extends Controller
             ->route('admin.obat.index')
             ->with('success', 'Data obat berhasil diperbarui.');
     }
+
+    /**
+     * Menghapus data obat.
+     */
+    public function destroy(Obat $obat)
+    {
+        $obat->delete();
+
+        return redirect()
+            ->route('admin.obat.index')
+            ->with('success', 'Obat berhasil dihapus.');
+    }
 }

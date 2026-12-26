@@ -25,44 +25,65 @@
         <ul class="nav flex-column gap-2">
 
             <li class="nav-item">
-                <a href="{{ route('admin.dashboard') }}"
-                   class="nav-link text-white {{ request()->routeIs('admin.dashboard') ? 'active fw-bold' : '' }}">
-                    <i class="fas fa-chart-line me-2"></i> Dashboard
+                <a href="{{ route(auth()->user()->role . '.dashboard') }}"
+                   class="nav-link text-white {{ request()->routeIs(auth()->user()->role . '.dashboard') ? 'active fw-bold' : '' }}">
+                    <i class="fas fa-chart-line me-2"></i> Dashboard {{ ucfirst(auth()->user()->role) }}
                 </a>
             </li>
 
-            <li class="nav-item">
-                <a href="{{ route('admin.dokter.index') }}"
-                   class="nav-link text-white {{ request()->routeIs('admin.dokter.*') ? 'active fw-bold' : '' }}">
-                    <i class="fas fa-user-md me-2"></i> Manajemen Dokter
-                </a>
-            </li>
+            @if (auth()->user()->role === 'admin')
+                <li class="nav-item">
+                    <a href="{{ route('admin.dokter.index') }}"
+                       class="nav-link text-white {{ request()->routeIs('admin.dokter.*') ? 'active fw-bold' : '' }}">
+                        <i class="fas fa-user-md me-2"></i> Manajemen Dokter
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a href="{{ route('admin.pasien.index') }}"
+                       class="nav-link text-white {{ request()->routeIs('admin.pasien.*') ? 'active fw-bold' : '' }}">
+                        <i class="fas fa-users me-2"></i> Manajemen Pasien
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a href="{{ route('admin.obat.index') }}"
+                       class="nav-link text-white {{ request()->routeIs('admin.obat.*') ? 'active fw-bold' : '' }}">
+                        <i class="fas fa-pills me-2"></i> Manajemen Obat
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a href="{{ route('admin.poli.index') }}"
+                       class="nav-link text-white {{ request()->routeIs('admin.poli.*') ? 'active fw-bold' : '' }}">
+                        <i class="fas fa-clinic-medical me-2"></i> Manajemen Poli
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a href="{{ route('admin.jadwal-periksa.index') }}"
+                       class="nav-link text-white {{ request()->routeIs('admin.jadwal-periksa.*') ? 'active fw-bold' : '' }}">
+                        <i class="fas fa-calendar-alt me-2"></i> Manajemen Jadwal Periksa
+                    </a>
+                </li>
+            @elseif (auth()->user()->role === 'pasien')
+                <li class="nav-item">
+                    <a href="{{ route('pasien.daftar') }}"
+                       class="nav-link text-white {{ request()->routeIs('pasien.daftar*') ? 'active fw-bold' : '' }}">
+                        <i class="fas fa-notes-medical me-2"></i> Daftar Poli
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ route('pasien.riwayat') }}"
+                       class="nav-link text-white {{ request()->routeIs('pasien.riwayat*') ? 'active fw-bold' : '' }}">
+                        <i class="fas fa-history me-2"></i> Riwayat Pendaftaran
+                    </a>
+                </li>
+            @endif
 
             <li class="nav-item">
-                <a href="{{ route('admin.pasien.index') }}"
-                   class="nav-link text-white {{ request()->routeIs('admin.pasien.*') ? 'active fw-bold' : '' }}">
-                    <i class="fas fa-users me-2"></i> Manajemen Pasien
-                </a>
-            </li>
-
-            <li class="nav-item">
-                <a href="{{ route('admin.obat.index') }}"
-                   class="nav-link text-white {{ request()->routeIs('admin.obat.*') ? 'active fw-bold' : '' }}">
-                    <i class="fas fa-pills me-2"></i> Manajemen Obat
-                </a>
-            </li>
-
-            <li class="nav-item">
-                <a href="{{ route('admin.poli.index') }}"
-                   class="nav-link text-white {{ request()->routeIs('admin.poli.*') ? 'active fw-bold' : '' }}">
-                    <i class="fas fa-clinic-medical me-2"></i> Manajemen Poli
-                </a>
-            </li>
-
-            <li class="nav-item">
-                <a href="{{ route('admin.jadwal-periksa.index') }}"
-                   class="nav-link text-white {{ request()->routeIs('admin.jadwal-periksa.*') ? 'active fw-bold' : '' }}">
-                    <i class="fas fa-calendar-alt me-2"></i> Manajemen Jadwal Periksa
+                <a href="{{ route(auth()->user()->role . '.profile.edit') }}" class="nav-link text-white {{ request()->routeIs(auth()->user()->role . '.profile.*') ? 'active fw-bold' : '' }}">
+                    <i class="fas fa-key me-2"></i> Profil / Password
                 </a>
             </li>
 

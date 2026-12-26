@@ -9,10 +9,6 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('jadwal_periksa', function (Blueprint $table) {
-            $table->foreignId('id_dokter')->after('id')->constrained('dokters')->cascadeOnDelete();
-            $table->string('hari')->after('id_dokter');
-            $table->time('jam_mulai')->after('hari');
-            $table->time('jam_selesai')->after('jam_mulai');
             $table->boolean('aktif')->default(true)->after('jam_selesai');
         });
     }
@@ -20,8 +16,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('jadwal_periksa', function (Blueprint $table) {
-            $table->dropForeign(['id_dokter']);
-            $table->dropColumn(['id_dokter', 'hari', 'jam_mulai', 'jam_selesai', 'aktif']);
+            $table->dropColumn(['aktif']);
         });
     }
 };
